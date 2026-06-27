@@ -1,0 +1,26 @@
+package com.amit_kundu_io.skillforge
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Scaffold
+import androidx.compose.ui.Modifier
+import com.amit_kundu_io.home.presentation.home_screen.HomeScreenRootScreen
+import com.amit_kundu_io.coretheme.theme.SkillforgeTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            SkillforgeTheme {
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    HomeScreenRootScreen()
+                }
+            }
+        }
+    }
+}
+
