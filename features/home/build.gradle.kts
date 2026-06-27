@@ -26,6 +26,7 @@ android {
 
 dependencies {
     implementation(project(":coreNetwork"))
+    implementation(project(":coreTheme"))
 
 
     implementation(platform(libs.androidx.compose.bom))
@@ -46,4 +47,6 @@ dependencies {
 
     implementation(libs.koin.androidx.compose)
     implementation(libs.koin.android)
+
+    implementation(libs.androidx.compose.material.icons)
 }

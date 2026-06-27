@@ -22,6 +22,8 @@ import com.amit_kundu_io.corenetwork.NetworkResult
 import com.amit_kundu_io.home.domain.repo.CourseRepo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -47,11 +49,26 @@ class HomeScreenViewModel(
             initialValue = HomeScreenState()
         )
 
+    private val searchQuery = MutableStateFlow("")
+
+    init {
+        viewModelScope.launch {
+            searchQuery
+                .debounce(300)
+                .distinctUntilChanged()
+                .collect(::search)
+        }
+    }
+
     fun onAction(action: HomeScreenAction) {
         when (action) {
             HomeScreenAction.OnDataLoad -> {
                 getData()
             }
+
+            is HomeScreenAction.SearchCourse -> {
+                _state.update { it.copy(searchQuery = action.query) }
+                searchQuery.value =action.query            }
         }
     }
 
@@ -72,6 +89,8 @@ class HomeScreenViewModel(
                     }
 
                     NetworkResult.Loading -> {
+
+
                         _state.update {
                             it.copy(
                                 isLoading = true,
@@ -80,15 +99,43 @@ class HomeScreenViewModel(
                     }
 
                     is NetworkResult.Success -> {
+
+                        val popularCourses = res.data
+                            .flatMap { it.courses }
+                            .sortedByDescending { it.studentsEnrolled }
+                            .take(5)
+
+                        val courses = res.data
+                            .flatMap { it.courses }
+
                         _state.update {
                             it.copy(
                                 isLoading = false,
-                                categoryList = res.data
+                                categoryList = res.data,
+                                popularCoursesList = popularCourses,
+                                allCourses = courses
                             )
                         }
                     }
                 }
             }
+        }
+    }
+
+    private fun search(query: String) {
+        val filtered = if (query.isBlank()) {
+            state.value.allCourses
+        } else {
+            state.value.allCourses.filter { course ->
+                course.title.contains(query, true) ||
+                        course.subtitle.contains(query, true) ||
+                        course.tags.any { it.contains(query, true) } ||
+                        course.instructor.name.contains(query, true)
+            }
+        }
+
+        _state.update {
+            it.copy(filteredCourses = filtered)
         }
     }
 

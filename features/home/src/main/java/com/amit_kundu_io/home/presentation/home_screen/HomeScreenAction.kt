@@ -17,4 +17,5 @@ package com.amit_kundu_io.home.presentation.home_screen
 
 sealed interface HomeScreenAction {
     data object OnDataLoad : HomeScreenAction
+    data class SearchCourse(val query: String) : HomeScreenAction
 }

@@ -31,11 +31,18 @@ import com.amit_kundu_io.coretheme.theme.LevelIntermediate
 import com.amit_kundu_io.coretheme.theme.SkillforgeTheme
 
 enum class CourseLevel(val label: String, val color: Color) {
-    BEGINNER("BEGINNER", LevelBeginner),
-    INTERMEDIATE("INTERMEDIATE", LevelIntermediate),
-    ADVANCED("ADVANCED", LevelAdvanced)
-}
+    BEGINNER("Beginner", LevelBeginner),
+    INTERMEDIATE("Intermediate", LevelIntermediate),
+    ADVANCED("Advanced", LevelAdvanced);
 
+    companion object {
+        fun fromLabel(label: String): CourseLevel {
+            return entries.firstOrNull {
+                it.label.equals(label, ignoreCase = true)
+            } ?: BEGINNER
+        }
+    }
+}
 @Composable
 fun LevelBadge(level: CourseLevel, modifier: Modifier = Modifier) {
     Text(
