@@ -17,6 +17,7 @@ package com.amit_kundu_io.skillforge
 
 import android.app.Application
 import com.amit_kundu_io.corenetwork.koin_module.networkModule
+import com.amit_kundu_io.course.di.courseDI
 import com.amit_kundu_io.home.di.homeModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -32,6 +33,7 @@ class BaseApplication : Application() {
             modules(
                 networkModule,
                 homeModule,
+                courseDI,
             )
         }
     }

@@ -1,5 +1,5 @@
 /**
- * HomeScreenScreen.kt
+ * HomeScreen.kt
  *
  * Author      : Amit Kundu
  * Created On  : 27/06/2026
@@ -84,7 +84,7 @@ fun HomeScreenRootScreen(
             }
         } else {
             Box(modifier = Modifier.fillMaxSize()) {
-                HomeScreenScreen(
+                HomeScreen(
                     state = state,
                     onAction = viewModel::onAction
                 )
@@ -95,7 +95,7 @@ fun HomeScreenRootScreen(
 }
 
 @Composable
-private fun HomeScreenScreen(
+private fun HomeScreen(
     state: HomeScreenState,
     onAction: (HomeScreenAction) -> Unit,
 ) {

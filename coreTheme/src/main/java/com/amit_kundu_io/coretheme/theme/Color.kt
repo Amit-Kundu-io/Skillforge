@@ -53,7 +53,12 @@ val GradientNodeEnd = Color(0xFF0E9E72)
 // ---- Hero / video player gradient (course detail + lesson player) ----
 val HeroGradientStart = Color(0xFF0C463C)
 val HeroGradientEnd = Color(0xFF14816C)
-val HeroGlow = Color(0x33FFFFFF)
+val HeroGlow = Color(0x2FFFFFFF)
 
 // ---- Overlay buttons on dark imagery (back / bookmark / fullscreen) ----
 val OverlayButtonBg = Color(0xCCFFFFFF)
+
+
+val Outline = Color(0xFFE5E7EB)
+val CardBorder = Color(0xFFE5E7EB)
+val SurfaceBorder = Color(0xFFE5E7EB)

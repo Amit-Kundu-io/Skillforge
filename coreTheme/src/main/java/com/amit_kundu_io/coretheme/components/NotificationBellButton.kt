@@ -61,28 +61,6 @@ fun NotificationBellButton(
     }
 }
 
-@Composable
-fun CircleIconButton(
-    icon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    size: Dp = 40.dp,
-    containerColor: Color = Surface,
-    contentColor: Color = TextPrimary,
-    contentDescription: String? = null
-) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(containerColor),
-        contentAlignment = Alignment.Center
-    ) {
-        IconButton(onClick = onClick) {
-            Icon(icon, contentDescription = contentDescription, tint = contentColor)
-        }
-    }
-}
 
 
 @Preview(showBackground = true)
