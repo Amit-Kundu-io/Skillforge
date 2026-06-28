@@ -47,6 +47,8 @@ dependencies {
     implementation(project(":features:home"))
     implementation(project(":coreTheme"))
     implementation(project(":features:course"))
+    implementation(project(":features:lesson"))
+
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

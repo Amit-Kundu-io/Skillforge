@@ -9,5 +9,5 @@ data class Lesson(
     val id: String,
     val isFree: Boolean,
     val title: String,
-    val videoUrl: String
+  //  val videoUrl: String
 )

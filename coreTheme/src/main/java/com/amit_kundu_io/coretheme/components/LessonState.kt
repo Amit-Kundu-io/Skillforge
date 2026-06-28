@@ -13,7 +13,7 @@
  * code readability and quality.
  */
 
-package com.amit_kundu_io.course.presentation.components
+package com.amit_kundu_io.coretheme.components
 
 /** Visual state of a lesson row. */
 enum class LessonState { LOCKED, AVAILABLE, PLAYING }

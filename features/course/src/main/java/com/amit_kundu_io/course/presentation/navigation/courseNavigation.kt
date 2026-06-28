@@ -23,10 +23,12 @@ import androidx.navigation.toRoute
 import com.amit_kundu_io.corenetwork.models.courses.Course
 import com.amit_kundu_io.course.presentation.course_screen.CourseRootScreen
 import com.amit_kundu_io.utiles.NavigationUtils.decodeNavArg
+import com.amit_kundu_io.utiles.NavigationUtils.encodeNavArg
 
 
 fun NavGraphBuilder.courseNavigation(
     navController: NavHostController,
+    navigateLessonScreen :(String) -> Unit
 ) {
 
     navigation<CourseRoutes.CourseGraph>(startDestination = CourseRoutes.CourseRoute()) {
@@ -37,7 +39,11 @@ fun NavGraphBuilder.courseNavigation(
             val course = route.data?.let { decodeNavArg<Course>(it) }
             CourseRootScreen(
                 course = course,
-                coursePlay = {},
+                coursePlay = {
+                    navigateLessonScreen(
+                        (it.encodeNavArg())
+                    )
+                },
                 onBackClick = {
                     navController.navigateUp()
                 }

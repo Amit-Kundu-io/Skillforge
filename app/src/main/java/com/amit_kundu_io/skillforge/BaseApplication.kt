@@ -19,6 +19,7 @@ import android.app.Application
 import com.amit_kundu_io.corenetwork.koin_module.networkModule
 import com.amit_kundu_io.course.di.courseDI
 import com.amit_kundu_io.home.di.homeModule
+import com.amit_kundu_io.lesson.di.lessonModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.GlobalContext.startKoin
@@ -34,6 +35,7 @@ class BaseApplication : Application() {
                 networkModule,
                 homeModule,
                 courseDI,
+                lessonModule
             )
         }
     }

@@ -22,6 +22,8 @@ import com.amit_kundu_io.course.presentation.navigation.CourseRoutes
 import com.amit_kundu_io.course.presentation.navigation.courseNavigation
 import com.amit_kundu_io.home.presentation.navigation.HomeRouts
 import com.amit_kundu_io.home.presentation.navigation.homeNavigation
+import com.amit_kundu_io.lesson.presentation.navigation.LessonRoutes
+import com.amit_kundu_io.lesson.presentation.navigation.lessonNavigation
 
 @Composable
 fun RootNavigation() {
@@ -33,6 +35,14 @@ fun RootNavigation() {
             navigateToCourseScreen = {
                 navController.navigate(CourseRoutes.CourseRoute(it))
             })
-        courseNavigation(navController)
+
+        courseNavigation(
+            navController,
+            navigateLessonScreen = {
+                navController.navigate(LessonRoutes.LessonRoute(it))
+            }
+        )
+
+        lessonNavigation(navController)
     }
 }

@@ -50,8 +50,8 @@ import com.amit_kundu_io.course.presentation.components.CourseHeroHeader
 import com.amit_kundu_io.course.presentation.components.CourseStatsRow
 import com.amit_kundu_io.course.presentation.components.EnrollBottomBar
 import com.amit_kundu_io.course.presentation.components.InstructorRow
-import com.amit_kundu_io.course.presentation.components.LessonListItem
-import com.amit_kundu_io.course.presentation.components.LessonState
+import com.amit_kundu_io.coretheme.components.LessonListItem
+import com.amit_kundu_io.coretheme.components.LessonState
 import com.amit_kundu_io.utiles.initials
 import com.amit_kundu_io.utiles.orDefault
 import org.koin.androidx.compose.koinViewModel
@@ -60,7 +60,7 @@ import org.koin.androidx.compose.koinViewModel
 fun CourseRootScreen(
     viewModel: CourseViewModel = koinViewModel(),
     course: Course?,
-    coursePlay: () -> Unit,
+    coursePlay: (Course) -> Unit,
     onBackClick: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -79,7 +79,7 @@ private fun CourseScreen(
     state: CourseState,
     onAction: (CourseAction) -> Unit,
     course: Course?,
-    coursePlay: () -> Unit,
+    coursePlay: (Course) -> Unit,
     onBackClick: () -> Unit
     ) {
 
@@ -185,7 +185,7 @@ private fun CourseScreen(
                     isFree = lesson.isFree,
                     modifier = Modifier.padding(horizontal = 16.dp),
                     onClick = {
-                        coursePlay.invoke()
+                        course?.let { coursePlay(it) }
                     }
                 )
             }
