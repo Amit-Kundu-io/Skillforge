@@ -16,6 +16,7 @@
 package com.amit_kundu_io.home.presentation.home_screen.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.amit_kundu_io.coretheme.theme.Outline
 import com.amit_kundu_io.coretheme.theme.SkillforgeTheme
 import com.amit_kundu_io.coretheme.theme.Surface
 import com.amit_kundu_io.coretheme.theme.TealPrimary
@@ -63,6 +65,11 @@ fun CategoryCard(
             .height(170.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(Surface)
+            .border(
+                width = 1.dp,
+                color = Outline,
+                shape = RoundedCornerShape(16.dp)
+            )
             .clickable(onClick = onClick)
             .padding(16.dp),
 

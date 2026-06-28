@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -47,17 +46,23 @@ import com.amit_kundu_io.coretheme.components.CourseLevel
 import com.amit_kundu_io.coretheme.components.DurationLabel
 import com.amit_kundu_io.coretheme.components.LevelBadge
 import com.amit_kundu_io.coretheme.components.RatingLabel
+import com.amit_kundu_io.coretheme.components.TagChip
 import com.amit_kundu_io.coretheme.theme.GradientComposeEnd
 import com.amit_kundu_io.coretheme.theme.GradientComposeStart
 import com.amit_kundu_io.coretheme.theme.GradientKotlinEnd
 import com.amit_kundu_io.coretheme.theme.GradientKotlinStart
+import com.amit_kundu_io.coretheme.theme.GradientNodeStart
+import com.amit_kundu_io.coretheme.theme.HeroGradientEnd
+import com.amit_kundu_io.coretheme.theme.Outline
 import com.amit_kundu_io.coretheme.theme.SkillforgeTheme
 import com.amit_kundu_io.coretheme.theme.Surface
+import com.amit_kundu_io.coretheme.theme.TextHint
 import com.amit_kundu_io.coretheme.theme.TextPrimary
 import com.amit_kundu_io.coretheme.theme.TextSecondary
 
 @Composable
 fun CourseCard(
+    tag: String? = null,
     title: String,
     instructor: String,
     level: CourseLevel,
@@ -73,13 +78,18 @@ fun CourseCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(Surface)
+            .border(
+                width = 1.dp,
+                color = Outline,
+                shape = RoundedCornerShape(16.dp)
+            )
             .clickable(onClick = onClick)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .width(120.dp)
+                .width(140.dp)
                 .height(90.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(Brush.linearGradient(gradientColors)),
@@ -91,6 +101,18 @@ fun CourseCard(
                 verticalArrangement = Arrangement.Bottom,
                 horizontalAlignment = Alignment.Start
             ) {
+                if (tag != null) {
+                    TagChip(
+                        text = "//$tag",
+                        fontSize = 8,
+                        lineHeight = 8,
+                        cornerSize = 3,
+                        contentColor = Color.Black,
+                        containerColor = GradientNodeStart,
+                        modifier = Modifier.padding(0.dp)
+                    )
+                }
+
                 Text(
                     text = title,
                     modifier = Modifier.padding(5.dp),
@@ -133,6 +155,7 @@ private fun CourseCardPreview() {
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             CourseCard(
+                tag = "Kotlin",
                 title = "Kotlin Fundamentals",
                 instructor = "Aarav Sharma",
                 level = CourseLevel.BEGINNER,

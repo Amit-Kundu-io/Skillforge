@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,18 +39,21 @@ fun TagChip(
     text: String,
     modifier: Modifier = Modifier,
     containerColor: Color = Color.White.copy(alpha = 0.18f),
-    contentColor: Color = Color.White
+    contentColor: Color = Color.White,
+    fontSize: Int = 12,
+    lineHeight: Int = 18,
+    cornerSize: Int = 8
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(cornerSize.dp))
             .background(containerColor)
             .padding(horizontal = 10.dp, vertical = 5.dp)
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium.copy(
-                color = contentColor, fontSize = 12.sp, fontWeight = FontWeight.Medium
+                color = contentColor, fontSize = fontSize.sp, lineHeight = lineHeight.sp, fontWeight = FontWeight.Medium
             )
 
         )

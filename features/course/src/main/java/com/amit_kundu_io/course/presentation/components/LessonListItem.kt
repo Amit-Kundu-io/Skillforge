@@ -17,6 +17,7 @@ package com.amit_kundu_io.course.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,7 +86,7 @@ fun LessonListItem(
                     Outline,
                 shape = RoundedCornerShape(14.dp)
             )
-            .clickableNoIndication(onClick = onClick, enabled = !isLocked)
+            .clickable(onClick = onClick, enabled = !isLocked)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

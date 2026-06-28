@@ -18,6 +18,7 @@ package com.amit_kundu_io.home.presentation.home_screen
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -30,7 +31,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +38,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.amit_kundu_io.corenetwork.models.courses.Course
 import com.amit_kundu_io.coretheme.components.CourseLevel
 import com.amit_kundu_io.coretheme.components.ErrorMessage
 import com.amit_kundu_io.coretheme.components.LoadingSpinner
@@ -54,13 +55,11 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun HomeScreenRootScreen(
-    viewModel: HomeScreenViewModel = koinViewModel()
+    viewModel: HomeScreenViewModel = koinViewModel(),
+    navigateToCourseScreen: (Course) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        viewModel.onAction(HomeScreenAction.OnDataLoad)
-    }
 
 
         if (state.isLoading) {
@@ -86,7 +85,8 @@ fun HomeScreenRootScreen(
             Box(modifier = Modifier.fillMaxSize()) {
                 HomeScreen(
                     state = state,
-                    onAction = viewModel::onAction
+                    onAction = viewModel::onAction,
+                    navigateToCourseScreen = navigateToCourseScreen
                 )
             }
 
@@ -98,6 +98,8 @@ fun HomeScreenRootScreen(
 private fun HomeScreen(
     state: HomeScreenState,
     onAction: (HomeScreenAction) -> Unit,
+    navigateToCourseScreen: (Course) -> Unit
+
 ) {
 
     val focusManager = LocalFocusManager.current
@@ -129,7 +131,8 @@ private fun HomeScreen(
             LazyColumn(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
-                    .padding(top = 16.dp)
+                    .padding(top = 16.dp),
+                contentPadding = PaddingValues(bottom = 100.dp)
 
             ) {
 
@@ -183,7 +186,10 @@ private fun HomeScreen(
                                 listOf(GradientKotlinStart, GradientKotlinEnd),
                             onClick = {
                                 focusManager.clearFocus()
-                            }
+                                navigateToCourseScreen(course)
+
+                            },
+                            tag = course.tags.firstOrNull()
                         )
                     }
 

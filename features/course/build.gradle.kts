@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
+    kotlin("plugin.serialization") version "2.0.21"
 }
 
 android {
@@ -27,6 +28,7 @@ android {
 dependencies {
     implementation(project(":coreNetwork"))
     implementation(project(":coreTheme"))
+    implementation(project(":features:utiles"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -48,4 +50,7 @@ dependencies {
     implementation(libs.koin.android)
 
     implementation(libs.androidx.compose.material.icons)
+    //navigation
+    implementation(libs.androidx.navigation.compose)
+
 }

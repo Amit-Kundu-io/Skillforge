@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import com.amit_kundu_io.coretheme.theme.SkillforgeTheme
 import com.amit_kundu_io.course.presentation.course_screen.CourseRootScreen
 import com.amit_kundu_io.home.presentation.home_screen.HomeScreenRootScreen
+import com.amit_kundu_io.skillforge.root_navigation.RootNavigation
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,9 +26,8 @@ class MainActivity : ComponentActivity() {
                         .padding(innerPadding)) {
                         //HomeScreenRootScreen()
 
-                        CourseRootScreen()
+                        RootNavigation()
                     }
-
                 }
             }
         }

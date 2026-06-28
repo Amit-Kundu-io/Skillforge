@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.amit_kundu_io.corenetwork.NetworkResult
 import com.amit_kundu_io.home.domain.repo.CourseRepo
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.debounce
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@OptIn(FlowPreview::class)
 class HomeScreenViewModel(
     private val repo: CourseRepo
 ) : ViewModel() {
@@ -40,6 +42,7 @@ class HomeScreenViewModel(
         .onStart {
             if (!hasLoadedInitialData) {
                 /** Load initial data here **/
+                getData()
                 hasLoadedInitialData = true
             }
         }

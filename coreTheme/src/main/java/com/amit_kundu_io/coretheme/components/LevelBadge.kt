@@ -36,7 +36,7 @@ enum class CourseLevel(val label: String, val color: Color) {
     ADVANCED("Advanced", LevelAdvanced);
 
     companion object {
-        fun fromLabel(label: String): CourseLevel {
+        fun fromLabel(label: String?): CourseLevel {
             return entries.firstOrNull {
                 it.label.equals(label, ignoreCase = true)
             } ?: BEGINNER
