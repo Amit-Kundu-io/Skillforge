@@ -73,4 +73,7 @@ dependencies {
     //navigation
 
     implementation(libs.androidx.navigation.compose)
+
+    implementation("io.insert-koin:koin-androidx-workmanager:4.1.0")
+    implementation("androidx.work:work-runtime-ktx:2.10.3")
 }

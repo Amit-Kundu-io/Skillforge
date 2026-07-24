@@ -20,6 +20,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import com.amit_kundu_io.home.presentation.home_screen.HomeScreenRootScreen
+import com.amit_kundu_io.home.videoUpload.ui.UploadScreenRootScreen
 import com.amit_kundu_io.utiles.NavigationUtils.encodeNavArg
 
 
@@ -31,11 +32,13 @@ fun NavGraphBuilder.homeNavigation(
     navigation<HomeRouts.HomeGraph>(startDestination = HomeRouts.HomeRoute) {
 
         composable<HomeRouts.HomeRoute> {
-            HomeScreenRootScreen(
-                navigateToCourseScreen = {
-                    navigateToCourseScreen(it.encodeNavArg())
-                }
-            )
+
+            UploadScreenRootScreen()
+//            HomeScreenRootScreen(
+//                navigateToCourseScreen = {
+//                    navigateToCourseScreen(it.encodeNavArg())
+//                }
+//            )
         }
     }
 

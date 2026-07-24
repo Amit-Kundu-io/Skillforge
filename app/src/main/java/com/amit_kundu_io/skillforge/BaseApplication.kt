@@ -16,6 +16,7 @@
 package com.amit_kundu_io.skillforge
 
 import android.app.Application
+import androidx.work.Configuration
 import com.amit_kundu_io.corenetwork.koin_module.networkModule
 import com.amit_kundu_io.course.di.courseDI
 import com.amit_kundu_io.home.di.homeModule
@@ -24,7 +25,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.GlobalContext.startKoin
 
-class BaseApplication : Application() {
+class BaseApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
 
@@ -39,4 +40,9 @@ class BaseApplication : Application() {
             )
         }
     }
+
+    //Tell WorkManager to use Koin
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .build()
 }

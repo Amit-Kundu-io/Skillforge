@@ -18,7 +18,6 @@ package com.amit_kundu_io.corenetwork.client
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpResponseValidator
-import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
@@ -26,6 +25,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import okhttp3.ConnectionPool
+import java.util.concurrent.TimeUnit
+
 object KtorClient {
 
     fun create(): HttpClient {
@@ -54,12 +56,28 @@ object KtorClient {
                 )
             }
 
-            install(HttpTimeout) {
-                requestTimeoutMillis = 15_000
-                connectTimeoutMillis = 15_000
-                socketTimeoutMillis = 15_000
-            }
+            engine {
+                config {
 
+                    retryOnConnectionFailure(true)
+
+                    connectTimeout(30, TimeUnit.SECONDS)
+
+                    readTimeout(10, TimeUnit.MINUTES)
+
+                    writeTimeout(10, TimeUnit.MINUTES)
+
+                    callTimeout(0, TimeUnit.MILLISECONDS)
+
+                    connectionPool(
+                        ConnectionPool(
+                            10,
+                            5,
+                            TimeUnit.MINUTES
+                        )
+                    )
+                }
+            }
 
             HttpResponseValidator {
                 handleResponseExceptionWithRequest { cause, _ ->
@@ -71,7 +89,7 @@ object KtorClient {
 
             defaultRequest {
 
-                url("https://raw.githubusercontent.com/android-assesment/notes/refs/heads/main/")
+                url("https://study-backend-oe3f.onrender.com/")
 
                 contentType(ContentType.Application.Json)
 
