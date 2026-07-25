@@ -15,6 +15,10 @@
 
 package com.amit_kundu_io.home.videoUpload.ui
 
-sealed interface UploadScreenAction {
+import android.net.Uri
 
+sealed interface UploadScreenAction {
+    data class SelectVideo(val uri: Uri) : UploadScreenAction
+    data object RetryUpload : UploadScreenAction
+    data object DismissError : UploadScreenAction
 }

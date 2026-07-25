@@ -18,16 +18,44 @@ package com.amit_kundu_io.home.videoUpload
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.util.Log
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.plugins.onUpload
-import io.ktor.client.request.forms.InputProvider
-import io.ktor.client.request.forms.formData
-import io.ktor.client.request.forms.submitFormWithBinaryData
-import io.ktor.http.Headers
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
-import io.ktor.utils.io.streams.asInput
+import io.ktor.http.content.OutgoingContent
+import io.ktor.utils.io.ByteWriteChannel
+import io.ktor.utils.io.writeFully
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
+import java.io.InputStream
+import java.util.UUID
+
+import android.util.Log
+
+import io.ktor.client.statement.bodyAsText
+
+import io.ktor.http.isSuccess
+
+import kotlinx.serialization.json.Json
+
+
+/** Thrown when the upload's bytes were sent successfully but the server's
+ *  response couldn't be parsed as ApiResponse<UploadVideoResponse>. This is
+ *  NOT a network error — the file is already on the server — so it must
+ *  never be treated the same as a connection failure at the retry layer,
+ *  or you end up silently re-uploading a multi-GB file because of a JSON
+ *  schema mismatch. */
+class UploadResponseParseException(
+    message: String,
+    val rawBody: String
+) : Exception(message)
 
 class VideoApiImpl(
     private val client: HttpClient,
@@ -36,129 +64,122 @@ class VideoApiImpl(
 
     private companion object {
         const val TAG = "VideoUpload"
-        const val UPLOAD_URL = "https://study-backend-oe3f.onrender.com/videos/upload"
+        const val UPLOAD_URL = "https://study-backend-oe3f.onrender.com"
+        private const val CLIENT_BUFFER_SIZE = 256 * 1024
     }
 
     override suspend fun uploadVideo(
         uri: Uri,
         onProgress: suspend (Int) -> Unit
-    ): ApiResponse<UploadVideoResponse> {
-
-        val startTime = System.currentTimeMillis()
+    ): ApiResponse<UploadVideoResponse> = withContext(Dispatchers.IO) {
 
         val fileName = getFileName(uri)
-        val fileSize = getFileSize(uri)
-        val mimeType = context.contentResolver.getType(uri)
-            ?: "application/octet-stream"
+        val mimeType = context.contentResolver.getType(uri) ?: "application/octet-stream"
+        val totalBytes = getFileSize(uri)
+        require(totalBytes > 0) { "Unable to resolve file size for $uri" }
 
-        Log.d(TAG, "========== Upload Started ==========")
-        Log.d(TAG, "File Name : $fileName")
-        Log.d(TAG, "Mime Type : $mimeType")
-        Log.d(TAG, "File Size : $fileSize bytes")
+        val uploadId = UUID.randomUUID().toString()
 
-        return context.contentResolver.openInputStream(uri)?.use { inputStream ->
+        val response = client.post("$UPLOAD_URL/videos/upload_stream") {
+            header("X-File-Name", fileName)
+            header("X-Content-Type", mimeType)
+            header("X-Upload-Id", uploadId)
+            header(HttpHeaders.ContentLength, totalBytes)
 
-            var lastProgress = -1
+            setBody(object : OutgoingContent.WriteChannelContent() {
+                override val contentLength: Long = totalBytes
+                override val contentType: ContentType = ContentType.parse(mimeType)
 
-            try {
+                override suspend fun writeTo(channel: ByteWriteChannel) {
+                    val input: InputStream = context.contentResolver.openInputStream(uri)
+                        ?: throw IllegalStateException("Unable to open InputStream for $uri")
 
-                val response = client.submitFormWithBinaryData(
-                    url = UPLOAD_URL,
-                    formData = formData {
+                    input.use { stream ->
+                        val buffer = ByteArray(CLIENT_BUFFER_SIZE)
+                        var sentSoFar = 0L
+                        var lastProgress = -1
 
-                        append(
-                            key = "file",
-                            value = InputProvider {
-                                inputStream.asInput()
-                            },
-                            headers = Headers.build {
-                                append(
-                                    HttpHeaders.ContentDisposition,
-                                    "filename=\"$fileName\""
-                                )
-                                append(
-                                    HttpHeaders.ContentType,
-                                    mimeType
-                                )
+                        while (true) {
+                            val n = stream.read(buffer)
+                            if (n == -1) break
+
+                            channel.writeFully(buffer, 0, n)
+                            sentSoFar += n
+
+                            val progress = ((sentSoFar * 100L) / totalBytes)
+                                .toInt()
+                                .coerceIn(0, 100)
+
+                            if (progress != lastProgress) {
+                                lastProgress = progress
+                                onProgress(progress)
                             }
-                        )
-                    }
-                ) {
-
-                    onUpload { bytesSentTotal, _ ->
-
-                        if (fileSize <= 0L) return@onUpload
-
-                        val progress = (
-                                (bytesSentTotal * 100L) / fileSize
-                                )
-                            .coerceIn(0L, 100L)
-                            .toInt()
-
-                        if (progress != lastProgress) {
-
-                            lastProgress = progress
-
-                            Log.d(
-                                TAG,
-                                "Progress : $progress% ($bytesSentTotal/$fileSize)"
-                            )
-
-                            onProgress(progress)
                         }
                     }
                 }
-
-                Log.d(TAG, "Response Code : ${response.status}")
-
-                val body =
-                    response.body<ApiResponse<UploadVideoResponse>>()
-
-                Log.d(TAG, "Upload Success")
-                Log.d(
-                    TAG,
-                    "Time : ${System.currentTimeMillis() - startTime} ms"
-                )
-
-                body
-
-            } catch (e: Exception) {
-
-                Log.e(TAG, "Upload Failed", e)
-                Log.e(TAG, "Exception : ${e::class.java.simpleName}")
-                Log.e(TAG, "Message : ${e.message}")
-
-                throw e
-            }
-
-        } ?: throw IllegalStateException("Unable to open InputStream")
-    }
-
-
-
-    private fun getFileName(uri: Uri): String {
-
-        val cursor = context.contentResolver.query(
-            uri,
-            null,
-            null,
-            null,
-            null
-        )
-
-        cursor?.use {
-
-            val index =
-                it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-
-            if (it.moveToFirst()) {
-                return it.getString(index)
-            }
+            })
         }
 
+        // All bytes are already sent by this point — from here on, ANY
+        // failure is a "server responded weirdly" problem, never a "resend
+        // the file" problem. We read the raw text first (instead of
+        // letting ContentNegotiation parse-and-throw blind) so a schema
+        // mismatch is visible in Logcat with the actual payload.
+        val rawBody = response.bodyAsText()
+        Log.d(TAG, "upload_stream response [${response.status}]: $rawBody")
+
+        if (!response.status.isSuccess()) {
+            throw UploadResponseParseException(
+                "Server returned ${response.status} after upload finished",
+                rawBody
+            )
+        }
+
+        runCatching {
+            Json { ignoreUnknownKeys = true }
+                .decodeFromString(ApiResponse.serializer(UploadVideoResponse.serializer()), rawBody)
+        }.getOrElse { parseError ->
+            Log.e(TAG, "Failed to parse upload response. Raw body was:\n$rawBody", parseError)
+            throw UploadResponseParseException(
+                "Upload succeeded but response parsing failed: ${parseError.message}",
+                rawBody
+            )
+        }
+    }
+
+    /**
+     * Optional: poll server-side progress on a separate connection while
+     * the upload above is still streaming.
+     */
+    suspend fun pollServerProgress(
+        uploadId: String,
+        scope: CoroutineScope,
+        onUpdate: (bytesUploaded: Long, totalBytes: Long) -> Unit
+    ) {
+        while (scope.isActive) {
+            runCatching {
+                val response: Map<String, Long> = withContext(Dispatchers.IO) {
+                    client.get("$UPLOAD_URL/videos/upload_status/$uploadId") {}.body()
+                }
+                onUpdate(response.getValue("bytesUploaded"), response.getValue("totalBytes"))
+            }
+            delay(1000)
+        }
+    }
+
+    private fun getFileName(uri: Uri): String {
+        context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (index != -1 && cursor.moveToFirst()) {
+                return cursor.getString(index) ?: "video.mp4"
+            }
+        }
         return "video.mp4"
     }
 
+    /**
+     * Resolves file size WITHOUT copying the file.
+     */
     private fun getFileSize(uri: Uri): Long {
         context.contentResolver.query(
             uri,
@@ -167,12 +188,15 @@ class VideoApiImpl(
             null,
             null
         )?.use { cursor ->
-
             val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-
-            if (cursor.moveToFirst() && sizeIndex != -1) {
-                return cursor.getLong(sizeIndex)
+            if (cursor.moveToFirst() && sizeIndex != -1 && !cursor.isNull(sizeIndex)) {
+                val size = cursor.getLong(sizeIndex)
+                if (size > 0) return size
             }
+        }
+
+        context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+            return pfd.statSize
         }
 
         return -1L

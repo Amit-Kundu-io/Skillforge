@@ -26,6 +26,7 @@ import com.amit_kundu_io.home.videoUpload.Upload.UploadRepository
 import com.amit_kundu_io.home.videoUpload.Upload.UploadRepositoryImpl
 import com.amit_kundu_io.home.videoUpload.Upload.UploadVideoUseCase1
 import com.amit_kundu_io.home.videoUpload.UploadVideoUseCase
+import com.amit_kundu_io.home.videoUpload.UploadVideoUseCaseImpl
 import com.amit_kundu_io.home.videoUpload.VideoApi
 import com.amit_kundu_io.home.videoUpload.VideoApiImpl
 import com.amit_kundu_io.home.videoUpload.VideoRepository
@@ -115,5 +116,10 @@ val homeModule = module {
     }
 
     factoryOf(::UploadVideoUseCase1)
+
+
+    single<VideoApi> { VideoApiImpl(client = get(), context = get()) }
+
+    single<UploadVideoUseCase> { UploadVideoUseCaseImpl(api = get()) }
 
 }

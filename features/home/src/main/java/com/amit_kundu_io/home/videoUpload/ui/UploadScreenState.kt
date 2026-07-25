@@ -17,11 +17,11 @@ package com.amit_kundu_io.home.videoUpload.ui
 
 import androidx.compose.runtime.Immutable
 
-@Immutable
 data class UploadScreenState(
+    val videoId: String = "",
+    val isLoading: Boolean = true,
     val isUploading: Boolean = false,
+    val uploadProgress: Int = 0,
     val uploaded: Boolean = false,
-    val error : String = "",
-    val uploadProgress : Int = 0
-
+    val error: String = ""
 )

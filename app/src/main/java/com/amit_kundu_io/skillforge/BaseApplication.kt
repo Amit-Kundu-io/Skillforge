@@ -17,15 +17,31 @@ package com.amit_kundu_io.skillforge
 
 import android.app.Application
 import androidx.work.Configuration
+import androidx.work.WorkManager
 import com.amit_kundu_io.corenetwork.koin_module.networkModule
 import com.amit_kundu_io.course.di.courseDI
 import com.amit_kundu_io.home.di.homeModule
+import com.amit_kundu_io.home.videoUpload.aga.AppWorkerFactory
 import com.amit_kundu_io.lesson.di.lessonModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.GlobalContext.startKoin
 
 class BaseApplication : Application(), Configuration.Provider {
+
+    //Tell WorkManager to use Koin
+
+    override val workManagerConfiguration: Configuration
+        get() {
+            val uploadVideoUseCase =
+                GlobalContext.get().get<com.amit_kundu_io.home.videoUpload.UploadVideoUseCase>()
+            return Configuration.Builder()
+                .setWorkerFactory(AppWorkerFactory(uploadVideoUseCase))
+                .build()
+        }
+
+
     override fun onCreate() {
         super.onCreate()
 
@@ -39,10 +55,7 @@ class BaseApplication : Application(), Configuration.Provider {
                 lessonModule
             )
         }
-    }
 
-    //Tell WorkManager to use Koin
-    override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder()
-            .build()
+        WorkManager.initialize(this, workManagerConfiguration)
+    }
 }

@@ -34,15 +34,19 @@ import org.koin.androidx.compose.koinViewModel
 fun UploadScreenRootScreen(
     viewModel: UploadScreenViewModel = koinViewModel()
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+   // val state by viewModel.state.collectAsStateWithLifecycle()
 
-    UploadScreenScreen(
-        state = state,
-        onAction = viewModel::onAction,
-        onUpload = {
-            viewModel.uploadVideo(it)
-        }
-    )
+    UploadScreen(viewModel)
+
+ //   VideoScreen(viewModel)
+
+//    UploadScreenScreen(
+//        state = state,
+//        onAction = viewModel::onAction,
+//        onUpload = {
+//            viewModel.uploadVideo(it)
+//        }
+//    )
 }
 
 @Composable

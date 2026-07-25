@@ -17,12 +17,18 @@ package com.amit_kundu_io.home.videoUpload
 
 import android.net.Uri
 
-class UploadVideoUseCase(
-    private val repository: VideoRepository
-) {
-
+fun interface UploadVideoUseCase {
     suspend operator fun invoke(
         uri: Uri,
-        onProgress: (Int) -> Unit
-    ) = repository.uploadVideo(uri, onProgress)
+        onProgress: suspend (Int) -> Unit
+    ): ApiResponse<UploadVideoResponse>
+}
+
+class UploadVideoUseCaseImpl(
+    private val api: VideoApi
+) : UploadVideoUseCase {
+    override suspend fun invoke(
+        uri: Uri,
+        onProgress: suspend (Int) -> Unit
+    ): ApiResponse<UploadVideoResponse> = api.uploadVideo(uri, onProgress)
 }

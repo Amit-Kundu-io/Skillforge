@@ -65,4 +65,6 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.3")
     implementation("io.insert-koin:koin-androidx-workmanager:4.1.0")
 
+    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:12.1.2")
+
 }
