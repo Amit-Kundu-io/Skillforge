@@ -3,14 +3,6 @@
  *
  * Author      : Amit Kundu
  * Created On  : 24/07/2026
- *
- * Description :
- * Part of the project codebase. This file contributes to the overall
- * functionality and follows standard coding practices and architecture.
- *
- * Notes :
- * Ensure changes are consistent with project guidelines and maintain
- * code readability and quality.
  */
 
 package com.amit_kundu_io.home.videoUpload.ui
@@ -21,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,79 +32,54 @@ import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTube
 fun VideoScreen(
     viewModel: UploadScreenViewModel
 ) {
-
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     if (state.isLoading) {
-
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             CircularProgressIndicator()
         }
-
         return
     }
 
-    YoutubePlayer(
-        videoId = state.videoId
-    )
+    YoutubePlayer(videoId = state.videoId)
 }
+
 @Composable
 fun YoutubePlayer(
     videoId: String,
     modifier: Modifier = Modifier
 ) {
-
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-
     val currentVideoId by rememberUpdatedState(videoId)
 
-    var player by remember {
-        mutableStateOf<YouTubePlayer?>(null)
-    }
+    var player by remember { mutableStateOf<YouTubePlayer?>(null) }
 
     AndroidView(
         modifier = modifier.fillMaxWidth(),
         factory = {
-
             YouTubePlayerView(context).apply {
-
                 lifecycleOwner.lifecycle.addObserver(this)
 
                 addYouTubePlayerListener(
                     object : AbstractYouTubePlayerListener() {
-
-                        override fun onReady(
-                            youTubePlayer: YouTubePlayer
-                        ) {
-
+                        override fun onReady(youTubePlayer: YouTubePlayer) {
                             player = youTubePlayer
-
-                            youTubePlayer.loadVideo(
-                                currentVideoId,
-                                0f
-                            )
+                            youTubePlayer.loadVideo(currentVideoId, 0f)
                         }
                     }
                 )
             }
         },
         update = {
-
-            player?.loadVideo(
-                currentVideoId,
-                0f
-            )
+            player?.loadVideo(currentVideoId, 0f)
         }
     )
 
     DisposableEffect(Unit) {
-
-        onDispose {
-            player = null
-        }
+        onDispose { player = null }
     }
 }

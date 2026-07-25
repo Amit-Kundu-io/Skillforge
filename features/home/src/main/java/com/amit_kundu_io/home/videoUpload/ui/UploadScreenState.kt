@@ -3,20 +3,18 @@
  *
  * Author      : Amit Kundu
  * Created On  : 24/07/2026
- *
- * Description :
- * Part of the project codebase. This file contributes to the overall
- * functionality and follows standard coding practices and architecture.
- *
- * Notes :
- * Ensure changes are consistent with project guidelines and maintain
- * code readability and quality.
  */
 
 package com.amit_kundu_io.home.videoUpload.ui
 
 import androidx.compose.runtime.Immutable
 
+/**
+ * Marked @Immutable (was imported but never applied in the original) so
+ * Compose can skip stability checks on this type and short-circuit
+ * unnecessary recompositions of UploadScreen.
+ */
+@Immutable
 data class UploadScreenState(
     val videoId: String = "",
     val isLoading: Boolean = true,

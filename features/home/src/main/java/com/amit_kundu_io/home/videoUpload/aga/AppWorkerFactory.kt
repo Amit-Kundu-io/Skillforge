@@ -2,30 +2,16 @@
  * AppWorkerFactory.kt
  *
  * Author      : Amit Kundu
- * Created On  : 25/07/2026
- *
- * Description :
- * Part of the project codebase. This file contributes to the overall
- * functionality and follows standard coding practices and architecture.
- *
- * Notes :
- * Ensure changes are consistent with project guidelines and maintain
- * code readability and quality.
- */
-
-package com.amit_kundu_io.home.videoUpload.aga
-
-/**
- * AppWorkerFactory.kt
  *
  * WorkManager's default factory can only instantiate Workers with a plain
  * (Context, WorkerParameters) constructor. UploadWorker needs
- * UploadVideoUseCase injected, so we supply a custom WorkerFactory.
+ * VideoUploadApi and UploadSessionStore injected, so we supply a custom
+ * WorkerFactory.
  *
- * Wire this into WorkManager's Configuration in your Application class
- * (see App.kt) — and disable the default WorkManagerInitializer in your
- * AndroidManifest.xml, otherwise WorkManager will try to auto-init with
- * the default factory before your custom one is set:
+ * Wire this into WorkManager's Configuration in BaseApplication — and
+ * disable the default WorkManagerInitializer in AndroidManifest.xml,
+ * otherwise WorkManager will try to auto-init with the default factory
+ * before this custom one is set:
  *
  * <provider
  *     android:name="androidx.startup.InitializationProvider"
@@ -39,15 +25,18 @@ package com.amit_kundu_io.home.videoUpload.aga
  * </provider>
  */
 
+package com.amit_kundu_io.home.videoUpload.aga
 
 import android.content.Context
 import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
-import com.amit_kundu_io.home.videoUpload.UploadVideoUseCase
+import com.amit_kundu_io.home.videoUpload.api.VideoUploadApi
+import com.amit_kundu_io.home.videoUpload.db.UploadSessionStore
 
 class AppWorkerFactory(
-    private val uploadVideoUseCase: UploadVideoUseCase
+    private val api: VideoUploadApi,
+    private val sessionStore: UploadSessionStore
 ) : WorkerFactory() {
 
     override fun createWorker(
@@ -55,7 +44,7 @@ class AppWorkerFactory(
         workerClassName: String,
         workerParameters: WorkerParameters
     ): ListenableWorker? = when (workerClassName) {
-        UploadWorker::class.java.name -> UploadWorker(appContext, workerParameters, uploadVideoUseCase)
-        else -> null // fall back to default factory for any other Worker
+        UploadWorker::class.java.name -> UploadWorker(appContext, workerParameters, api, sessionStore)
+        else -> null
     }
 }
